@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import AlpakLogo from '../assets/brand/alpak-logo.png';
+import HeaderLink from './HeaderLink.astro';
+---
+
+<header>
+	<nav>
+		<a href="/" class="brand" aria-label="ALPAK.ai — página inicial">
+			<Image src={AlpakLogo} alt="ALPAK.ai" width={220} height={69} loading="eager" />
+		</a>
+		<div class="internal-links">
+			<HeaderLink href="/" class="internal">Início</HeaderLink>
+			<HeaderLink href="/blog" class="internal">Blog</HeaderLink>
+			<HeaderLink href="/about" class="internal">Sobre</HeaderLink>
+		</div>
+	</nav>
+</header>
+<style>
+	header {
+		margin: 0;
+		padding: 0 1em;
+		background: rgba(5, 7, 15, 0.7);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		position: sticky;
+		top: 0;
+		z-index: 50;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		padding: 0.5em 0;
+	}
+	.brand :global(img) {
+		display: block;
+		height: 40px;
+		width: auto;
+	}
+	.internal-links {
+		display: flex;
+		align-items: center;
+	}
+	nav :global(a.internal) {
+		padding: 1em 0.6em;
+		color: rgb(var(--gray-dark));
+		border-bottom: 2px solid transparent;
+		text-decoration: none;
+		font-size: 0.95em;
+		transition:
+			color 0.2s ease,
+			border-color 0.2s ease;
+	}
+	nav :global(a.internal:hover) {
+		color: var(--accent-glow);
+	}
+	nav :global(a.internal.active) {
+		color: var(--accent-glow);
+		border-bottom-color: var(--accent);
+	}
+</style>

@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import AlpakLogo from '../assets/brand/alpak-logo.png';
+
+const today = new Date();
+---
+
+<footer>
+	<div class="footer-content">
+		<Image src={AlpakLogo} alt="ALPAK.ai" width={160} height={50} loading="lazy" />
+		<p class="tagline">Soluções em tecnologia para o Comércio Exterior.</p>
+		<p class="copyright">&copy; {today.getFullYear()} ALPAK.ai. Todos os direitos reservados.</p>
+	</div>
+</footer>
+<style>
+	footer {
+		padding: 3em 1em 4em 1em;
+		background: var(--bg-elevated);
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		color: rgb(var(--gray));
+		text-align: center;
+	}
+	.footer-content {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75em;
+	}
+	.footer-content :global(img) {
+		height: 32px;
+		width: auto;
+		opacity: 0.9;
+	}
+	.tagline {
+		margin: 0;
+		font-size: 0.9em;
+		color: rgb(var(--gray));
+	}
+	.copyright {
+		margin: 0;
+		font-size: 0.8em;
+		color: rgb(var(--gray));
+		opacity: 0.7;
+	}
+</style>

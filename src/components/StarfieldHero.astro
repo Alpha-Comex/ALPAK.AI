@@ -1,0 +1,256 @@
+---
+import { Image } from 'astro:assets';
+import AlpakLogo from '../assets/brand/alpak-logo.png';
+import AlpakAlpaca from '../assets/brand/alpak-alpaca.png';
+---
+
+<section class="hero" id="hero">
+	<canvas id="starfield" aria-hidden="true"></canvas>
+	<div class="glow"></div>
+
+	<Image
+		src={AlpakAlpaca}
+		alt=""
+		class="hero-alpaca"
+		width={576}
+		height={737}
+		loading="eager"
+		aria-hidden="true"
+	/>
+
+	<div class="hero-content">
+		<Image
+			src={AlpakLogo}
+			alt="ALPAK.ai — Soluções em tecnologia"
+			width={420}
+			height={132}
+			loading="eager"
+			class="hero-logo"
+		/>
+		<p class="hero-subtitle">
+			Tecnologia, automação e Inteligência Artificial aplicadas ao Comércio Exterior.
+		</p>
+		<a href="#posts" class="scroll-cta">
+			<span>role pra continuar</span>
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<path
+					d="M12 4v16m0 0-6-6m6 6 6-6"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"></path>
+			</svg>
+		</a>
+	</div>
+</section>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: 100svh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		background: radial-gradient(ellipse 120% 80% at 50% 20%, #0a1230 0%, #05070f 60%, #05070f 100%);
+	}
+	#starfield {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+	}
+	.glow {
+		position: absolute;
+		top: -20%;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 60vw;
+		height: 60vw;
+		max-width: 900px;
+		max-height: 900px;
+		background: radial-gradient(circle, rgba(3, 229, 76, 0.18) 0%, rgba(3, 229, 76, 0) 70%);
+		pointer-events: none;
+		z-index: 1;
+	}
+	.hero-alpaca {
+		position: absolute;
+		left: 4%;
+		bottom: 12%;
+		height: min(46vh, 440px);
+		width: auto;
+		opacity: 0;
+		filter: drop-shadow(0 0 40px rgba(3, 229, 76, 0.25));
+		animation: fade-in-left 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+		z-index: 1;
+		pointer-events: none;
+	}
+	.hero-content {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 1.5em;
+		padding: 2em 1.5em;
+		max-width: 900px;
+	}
+	.hero-logo {
+		width: min(420px, 80vw);
+		height: auto;
+		opacity: 0;
+		animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+	}
+	.hero-subtitle {
+		margin: 0;
+		font-size: 1.15em;
+		color: rgb(var(--gray-dark));
+		opacity: 0;
+		max-width: 42ch;
+		animation: fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+	}
+	.scroll-cta {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.4em;
+		margin-top: 1.5em;
+		color: var(--accent-glow);
+		text-decoration: none;
+		font-size: 0.85em;
+		letter-spacing: 0.03em;
+		opacity: 0;
+		animation:
+			fade-in-up 1s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards,
+			bob 2.4s ease-in-out 2s infinite;
+	}
+	.scroll-cta svg {
+		display: block;
+	}
+
+	@keyframes fade-in-up {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	@keyframes fade-in-left {
+		from {
+			opacity: 0;
+			transform: translateX(-30px);
+		}
+		to {
+			opacity: 0.95;
+			transform: translateX(0);
+		}
+	}
+	@keyframes bob {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(6px);
+		}
+	}
+
+	@media (max-width: 900px) {
+		.hero-alpaca {
+			opacity: 0.15 !important;
+			left: 50%;
+			bottom: 0;
+			transform: translateX(-50%);
+			height: 80vh;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-alpaca,
+		.hero-logo,
+		.hero-subtitle,
+		.scroll-cta {
+			animation: none;
+			opacity: 1;
+		}
+	}
+</style>
+
+<script>
+	function initStarfield() {
+		const canvas = document.getElementById('starfield');
+		if (!(canvas instanceof HTMLCanvasElement)) return;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		let width = 0;
+		let height = 0;
+		let dpr = Math.min(window.devicePixelRatio || 1, 2);
+		let stars: { x: number; y: number; r: number; baseAlpha: number; twinkleSpeed: number }[] = [];
+
+		function resize() {
+			const hero = canvas!.parentElement;
+			if (!hero) return;
+			width = hero.clientWidth;
+			height = hero.clientHeight;
+			canvas!.width = width * dpr;
+			canvas!.height = height * dpr;
+			canvas!.style.width = width + 'px';
+			canvas!.style.height = height + 'px';
+			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+			const count = Math.round((width * height) / 6000);
+			stars = Array.from({ length: count }, () => ({
+				x: Math.random() * width,
+				y: Math.random() * height,
+				r: Math.random() * 1.4 + 0.3,
+				baseAlpha: Math.random() * 0.6 + 0.3,
+				twinkleSpeed: Math.random() * 0.02 + 0.005,
+			}));
+		}
+
+		let t = 0;
+		let rafId = 0;
+
+		function draw() {
+			ctx!.clearRect(0, 0, width, height);
+			for (const s of stars) {
+				const alpha = s.baseAlpha + Math.sin(t * s.twinkleSpeed * 10 + s.x) * 0.25;
+				ctx!.beginPath();
+				ctx!.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+				ctx!.fillStyle = `rgba(226, 232, 240, ${Math.max(0, Math.min(1, alpha))})`;
+				ctx!.fill();
+			}
+			t += 1;
+			rafId = requestAnimationFrame(draw);
+		}
+
+		resize();
+		if (prefersReducedMotion) {
+			draw();
+			cancelAnimationFrame(rafId);
+		} else {
+			draw();
+		}
+
+		const ro = new ResizeObserver(() => resize());
+		ro.observe(canvas.parentElement!);
+	}
+
+	function boot() {
+		const existing = document.getElementById('starfield');
+		if (existing && existing.dataset.initialized === 'true') return;
+		if (existing) existing.dataset.initialized = 'true';
+		initStarfield();
+	}
+
+	boot();
+	document.addEventListener('astro:page-load', boot);
+</script>
